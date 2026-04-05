@@ -1,8 +1,10 @@
+/* eslint-disable no-unused-vars */
 import { useState } from "react";
 import reservationService from "../../../backend/src/Services/Reservationservice";
 import authService from "../../../backend/src/Services/authservice";
 import WhatsAppButton from "../WhatsappButton";
 import { useNavigate } from "react-router";
+import { motion } from "motion/react";
 
 const TrajetCard = ({ trajet }) => {
   const {
@@ -28,7 +30,7 @@ const TrajetCard = ({ trajet }) => {
     try {
       const user = authService.getCurrentUser();
       if (!user) {
-        alert("Veuillez vous connecter pour réserver ce trajet.");
+        navigate("/login");
         return;
       }
 
@@ -99,7 +101,10 @@ const TrajetCard = ({ trajet }) => {
       )}
 
       {/* Carte du trajet */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between bg-gray-100 rounded-lg p-4  shadow-sm w-full mb-4">
+
+      <div
+        className={`flex flex-col md:flex-row items-start md:items-center justify-between bg-gray-100 rounded-lg p-4  shadow-sm w-full mb-4 ${showContactModal ? "opacity-50 pointer-events-none" : ""}`}
+      >
         {/* Section conducteur */}
         <div className="flex items-center gap-4 w-full md:w-auto">
           {/* Avatar circulaire */}

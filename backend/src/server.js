@@ -25,10 +25,32 @@ if (missing.length > 0) {
 const app = express();
 const server = http.createServer(app);
 
+const allowedOrigins = (
+  process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(",")
+    : [
+        process.env.FRONTEND_URL,
+        "http://localhost:5173",
+        "http://localhost:5174",
+      ]
+).filter(Boolean);
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Autoriser les requêtes sans origin (Postman, curl, mobile apps)
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error("Not allowed by CORS"));
+  },
+  credentials: true,
+};
+
 // Configuration Socket.io avec CORS
 const io = socketIO(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
     credentials: true,
   },
@@ -41,12 +63,7 @@ initializeSocket(io);
 app.set("io", io);
 
 // CORS configuration
-app.use(
-  cors({
-    origin: "http://localhost:5173",
-    credentials: true,
-  }),
-);
+app.use(cors(corsOptions));
 
 // Body parser middleware
 app.use(express.json());

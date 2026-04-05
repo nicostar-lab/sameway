@@ -1,12 +1,12 @@
-const User = require('../models/User');
-const jwt = require('jsonwebtoken');
+const User = require("../models/User");
+const jwt = require("jsonwebtoken");
 
 /**
  * GÉNÉRATION DU TOKEN JWT
  */
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRE || '7d'
+    expiresIn: process.env.JWT_EXPIRE || "7d",
   });
 };
 
@@ -23,17 +23,17 @@ exports.register = async (req, res) => {
     if (!nom || !prenom || !email || !password || !telephone) {
       return res.status(400).json({
         success: false,
-        message: 'Tous les champs sont obligatoires'
+        message: "Tous les champs sont obligatoires",
       });
     }
 
     // Vérifier si l'email existe déjà
     const userExists = await User.findOne({ email });
-    
+
     if (userExists) {
       return res.status(400).json({
         success: false,
-        message: 'Un utilisateur avec cet email existe déjà'
+        message: "Un utilisateur avec cet email existe déjà",
       });
     }
 
@@ -43,7 +43,7 @@ exports.register = async (req, res) => {
       prenom,
       email,
       password,
-      telephone
+      telephone,
     });
 
     // Générer le token
@@ -51,17 +51,16 @@ exports.register = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: 'Inscription réussie',
+      message: "Inscription réussie",
       token,
       // user: user.getPublicProfile()
     });
-
   } catch (error) {
-    console.error('Erreur lors de l\'inscription:', error);
+    console.error("Erreur lors de l'inscription:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur lors de l\'inscription',
-      error: error.message
+      message: "Erreur lors de l'inscription",
+      error: error.message,
     });
   }
 };
@@ -79,17 +78,17 @@ exports.login = async (req, res) => {
     if (!email || !password) {
       return res.status(400).json({
         success: false,
-        message: 'Email et mot de passe requis'
+        message: "Email et mot de passe requis",
       });
     }
 
     // Trouver l'utilisateur avec le mot de passe
-    const user = await User.findOne({ email }).select('+password');
+    const user = await User.findOne({ email }).select("+password");
 
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: 'Email ou mot de passe incorrect'
+        message: "Email ou mot de passe incorrect",
       });
     }
 
@@ -99,7 +98,7 @@ exports.login = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: 'Email ou mot de passe incorrect'
+        message: "Email ou mot de passe incorrect",
       });
     }
 
@@ -107,7 +106,7 @@ exports.login = async (req, res) => {
     if (!user.isActive) {
       return res.status(403).json({
         success: false,
-        message: 'Compte désactivé. Contactez l\'administrateur'
+        message: "Compte désactivé. Contactez l'administrateur",
       });
     }
 
@@ -116,17 +115,16 @@ exports.login = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Connexion réussie',
+      message: "Connexion réussie",
       token,
-      user: user.getPublicProfile()
+      user: user.getPublicProfile(),
     });
-
   } catch (error) {
-    console.error('Erreur lors de la connexion:', error);
+    console.error("Erreur lors de la connexion:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur lors de la connexion',
-      error: error.message
+      message: "Erreur lors de la connexion",
+      error: error.message,
     });
   }
 };
@@ -144,21 +142,20 @@ exports.getMe = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'Utilisateur non trouvé'
+        message: "Utilisateur non trouvé",
       });
     }
 
     res.status(200).json({
       success: true,
-      user: user.getPublicProfile()
+      user: user.getPublicProfile(),
     });
-
   } catch (error) {
-    console.error('Erreur lors de la récupération du profil:', error);
+    console.error("Erreur lors de la récupération du profil:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };
@@ -176,24 +173,24 @@ exports.updatePassword = async (req, res) => {
     if (!currentPassword || !newPassword) {
       return res.status(400).json({
         success: false,
-        message: 'Ancien et nouveau mot de passe requis'
+        message: "Ancien et nouveau mot de passe requis",
       });
     }
 
     if (newPassword.length < 6) {
       return res.status(400).json({
         success: false,
-        message: 'Le nouveau mot de passe doit contenir au moins 6 caractères'
+        message: "Le nouveau mot de passe doit contenir au moins 6 caractères",
       });
     }
 
     // Récupérer l'utilisateur avec le mot de passe
-    const user = await User.findById(req.user.id).select('+password');
+    const user = await User.findById(req.user.id).select("+password");
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'Utilisateur non trouvé'
+        message: "Utilisateur non trouvé",
       });
     }
 
@@ -203,7 +200,7 @@ exports.updatePassword = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: 'Mot de passe actuel incorrect'
+        message: "Mot de passe actuel incorrect",
       });
     }
 
@@ -216,16 +213,15 @@ exports.updatePassword = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Mot de passe mis à jour avec succès',
-      token
+      message: "Mot de passe mis à jour avec succès",
+      token,
     });
-
   } catch (error) {
-    console.error('Erreur lors de la mise à jour du mot de passe:', error);
+    console.error("Erreur lors de la mise à jour du mot de passe:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };
@@ -237,36 +233,36 @@ exports.updatePassword = async (req, res) => {
  */
 exports.updateProfile = async (req, res) => {
   try {
-    const { nom, prenom, telephone } = req.body;
+    const { nom, prenom, telephone, biographie } = req.body;
 
     const user = await User.findById(req.user.id);
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'Utilisateur non trouvé'
+        message: "Utilisateur non trouvé",
       });
     }
 
-    // Mettre à jour les champs
-    if (nom) user.nom = nom;
-    if (prenom) user.prenom = prenom;
-    if (telephone) user.telephone = telephone;
+    // Mettre à jour uniquement les champs fournis
+    if (typeof nom === "string") user.nom = nom.trim();
+    if (typeof prenom === "string") user.prenom = prenom.trim();
+    if (typeof telephone === "string") user.telephone = telephone.trim();
+    if (typeof biographie === "string") user.biographie = biographie.trim();
 
     await user.save();
 
     res.status(200).json({
       success: true,
-      message: 'Profil mis à jour avec succès',
-      user: user.getPublicProfile()
+      message: "Profil mis à jour avec succès",
+      user: user.getPublicProfile(),
     });
-
   } catch (error) {
-    console.error('Erreur lors de la mise à jour du profil:', error);
+    console.error("Erreur lors de la mise à jour du profil:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };
@@ -280,18 +276,17 @@ exports.logout = async (req, res) => {
   try {
     // La déconnexion se fait côté client en supprimant le token
     // On pourrait ajouter une liste noire de tokens ici si nécessaire
-    
+
     res.status(200).json({
       success: true,
-      message: 'Déconnexion réussie'
+      message: "Déconnexion réussie",
     });
-
   } catch (error) {
-    console.error('Erreur lors de la déconnexion:', error);
+    console.error("Erreur lors de la déconnexion:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };

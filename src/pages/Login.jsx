@@ -1,6 +1,6 @@
 import Input from "../components/Input";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import authService from "../../backend/src/Services/authservice";
 
 const Login = () => {
@@ -10,6 +10,8 @@ const Login = () => {
   const [successMessage, setSuccessMessage] = useState(null);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectPath = location.state?.from?.pathname || "/profil";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -28,11 +30,11 @@ const Login = () => {
         setSuccessMessage("Connexion réussie !");
 
         setTimeout(() => {
-          navigate("/profil");
+          navigate(redirectPath, { replace: true });
           setTimeout(() => {
             window.location.reload();
           }, 50);
-        }, 700);
+        }, 1000);
       } else {
         setServerError(res?.message || "Erreur inconnue");
       }

@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Footer from "./components/Footer";
 import NotFound from "./pages/NotFound";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -18,10 +19,38 @@ function App() {
       <Routes>
         <Route path="/" element={<Accueil />} />
         <Route path="/rechercher" element={<Rechercher />} />
-        <Route path="/ajouter" element={<Ajouter />} />
-        <Route path="/mestrajets" element={<MesTrajets />} />
-        <Route path="/gerer-reservations" element={<GererReservations />} />
-        <Route path="/profil" element={<Profil />} />
+        <Route
+          path="/ajouter"
+          element={
+            <ProtectedRoute>
+              <Ajouter />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mestrajets"
+          element={
+            <ProtectedRoute>
+              <MesTrajets />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/gerer-reservations"
+          element={
+            <ProtectedRoute>
+              <GererReservations />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profil"
+          element={
+            <ProtectedRoute>
+              <Profil />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="*" element={<NotFound />} />

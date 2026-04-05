@@ -33,7 +33,6 @@ const {
 // Routes publiques
 router.get("/search", searchTrajets);
 router.get("/", getTrajets);
-router.get("/:id", getTrajetById);
 
 // Routes protégées
 router.post("/", protect, createTrajet);
@@ -42,5 +41,8 @@ router.put("/:id", protect, updateTrajet);
 router.delete("/:id", protect, deleteTrajet);
 router.put("/:id/retard", protect, updateRetard);
 router.put("/:id/complete", protect, completeTrajet);
+
+// Garder cette route en dernier pour éviter les collisions avec /user/me
+router.get("/:id", getTrajetById);
 
 module.exports = router;

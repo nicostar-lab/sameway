@@ -13,20 +13,43 @@ import {
 import { useNavigate } from "react-router";
 import authservice from "../../backend/src/Services/authservice";
 import UploadService from "../../backend/src/Services/UploadService";
+import Input from "../components/Input";
+import {motion} from "motion/react";
+
 
 const API_BASE_URL = "http://localhost:5000";
 
 const formatUserData = (rawUser) => ({
+  nom: rawUser.nom || "",
+  prenom: rawUser.prenom || "",
   name: rawUser.nom
     ? `${rawUser.nom.toLocaleUpperCase()} ${rawUser.prenom || ""}`.trim()
     : "Utilisateur",
   email: rawUser.email || "N/A",
-  phone: rawUser.telephone || "Non renseigné",
+  phone: rawUser.telephone || "",
   biographie: rawUser.biographie || "Aucune bio",
   rating: rawUser.note_moyenne || 5.0,
   trips: rawUser.trajets_count || 0,
-  reviews: rawUser.avis_count || 0,
+  reviews: rawUser.nb_evaluations || rawUser.avis_count || 0,
+  photo: rawUser.photo || "",
 });
+
+const splitFullName = (fullName, fallbackNom = "", fallbackPrenom = "") => {
+  if (!fullName || typeof fullName !== "string") {
+    return { nom: fallbackNom, prenom: fallbackPrenom };
+  }
+
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) {
+    return { nom: fallbackNom, prenom: fallbackPrenom };
+  }
+
+  const [nom, ...prenomParts] = parts;
+  return {
+    nom: nom || fallbackNom,
+    prenom: prenomParts.join(" ") || fallbackPrenom,
+  };
+};
 
 const Profil = () => {
   const navigate = useNavigate();
@@ -37,15 +60,69 @@ const Profil = () => {
   const [editForm, setEditForm] = useState(null);
   const [photoUrl, setPhotoUrl] = useState(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
 
   const handleEditChange = (e) => {
     const { name, value } = e.target;
     setEditForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handlePasswordChange = (e) => {
+    const { name, value } = e.target;
+    setPasswordForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handlePasswordUpdate = async () => {
+    if (!passwordForm.newPassword) {
+      alert("Veuillez entrer un nouveau mot de passe");
+      return;
+    }
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      alert("Les mots de passe ne correspondent pas");
+      return;
+    }
+
+    try {
+      const response = await authservice.updatePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
+
+      if (response.success) {
+        alert("Mot de passe mis à jour avec succès!");
+        setPasswordForm({
+          currentPassword: "",
+          newPassword: "",
+          confirmPassword: "",
+        });
+      }
+    } catch (err) {
+      console.error("Erreur lors de la mise à jour du mot de passe:", err);
+      alert(err?.message || "Impossible de mettre à jour le mot de passe");
+    }
+  };
+
   const handleSave = async () => {
     try {
-      const response = await authservice.updateProfile(editForm);
+      const { nom, prenom } = splitFullName(
+        editForm.name,
+        userData.nom,
+        userData.prenom,
+      );
+
+      const payload = {
+        nom,
+        prenom,
+        telephone: editForm.phone,
+        biographie: editForm.biographie,
+      };
+
+      const response = await authservice.updateProfile(payload);
       if (response.success) {
         const nextUser = response.user
           ? formatUserData(response.user)
@@ -56,6 +133,7 @@ const Profil = () => {
       }
     } catch (err) {
       console.error("Erreur lors de la mise a jour:", err);
+      alert(err?.message || "Impossible de mettre a jour le profil");
     }
   };
 
@@ -75,10 +153,18 @@ const Profil = () => {
       if (response.success) {
         setPhotoUrl(`${API_BASE_URL}${response.photoUrl}`);
 
-        const currentUser = authservice.getCurrentUser();
-        if (currentUser) {
-          currentUser.photo = response.photoUrl.replace("/uploads/", "");
-          localStorage.setItem("user", JSON.stringify(currentUser));
+        try {
+          const meResponse = await authservice.getMe();
+          if (meResponse?.success && meResponse.user) {
+            const formattedUser = formatUserData(meResponse.user);
+            setUserData(formattedUser);
+            setEditForm(formattedUser);
+          }
+        } catch (error) {
+          console.warn(
+            "Impossible de rafraichir le profil apres upload:",
+            error,
+          );
         }
 
         alert("Photo de profil mise a jour avec succes!");
@@ -108,12 +194,25 @@ const Profil = () => {
           return;
         }
 
-        const formattedUser = formatUserData(currentUser);
+        let sourceUser = currentUser;
+        try {
+          const meResponse = await authservice.getMe();
+          if (meResponse?.success && meResponse.user) {
+            sourceUser = meResponse.user;
+          }
+        } catch (error) {
+          console.warn(
+            "Profil API indisponible, fallback localStorage:",
+            error,
+          );
+        }
+
+        const formattedUser = formatUserData(sourceUser);
         setUserData(formattedUser);
         setEditForm(formattedUser);
 
-        if (currentUser.photo && currentUser.photo !== "default-avatar.png") {
-          setPhotoUrl(`${API_BASE_URL}/uploads/${currentUser.photo}`);
+        if (sourceUser.photo && sourceUser.photo !== "default-avatar.png") {
+          setPhotoUrl(`${API_BASE_URL}/uploads/${sourceUser.photo}`);
         }
       } catch (err) {
         console.error("Erreur lors du chargement du profil:", err);
@@ -147,7 +246,12 @@ const Profil = () => {
 
   return (
     <div className="min-h-screen bg-linear-to-b from-[#51898E] to-[#172628] pt-30">
-      <div className="relative py-10 px-2 md:px-4 bg-[#172628b3] backdrop-blur-lg rounded-2xl md:max-w-4xl mx-auto mb-10">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+        className="relative py-10 px-2 md:px-4 bg-[#172628b3] backdrop-blur-lg rounded-2xl md:max-w-4xl mx-auto mb-10"
+      >
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div className="md:col-span-1 flex justify-center">
@@ -258,6 +362,18 @@ const Profil = () => {
                       className="w-full px-4 py-3 bg-[#2121212f] rounded-lg border border-[#51898E] text-white placeholder-gray-400 focus:outline-none focus:border-white"
                     />
                   </div>
+                  <div>
+                    <label className="block text-sm font-semibold mb-2">
+                      Telephone
+                    </label>
+                    <input
+                      type="text"
+                      name="phone"
+                      value={editForm.phone}
+                      onChange={handleEditChange}
+                      className="w-full px-4 py-3 bg-[#2121212f] rounded-lg border border-[#51898E] text-white placeholder-gray-400 focus:outline-none focus:border-white"
+                    />
+                  </div>
                   <div className="flex gap-4 pt-2">
                     <button
                       onClick={handleSave}
@@ -279,9 +395,13 @@ const Profil = () => {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      <div className="max-w-6xl mx-auto px-4 md:px-8 pb-20">
+      <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+       className="max-w-6xl mx-auto px-4 md:px-8 pb-20">
         <div className="flex flex-wrap gap-2 md:gap-4 mb-8 border-b border-[#ffffff2f]">
           {["info", "security"].map((tab) => (
             <button
@@ -316,7 +436,9 @@ const Profil = () => {
                     <Phone className="w-6 h-6 text-[#51898E]" />
                     <h3 className="font-semibold">Telephone</h3>
                   </div>
-                  <p className="text-[#D0D0D0]">{userData.phone}</p>
+                  <p className="text-[#D0D0D0]">
+                    {userData.phone || "Non renseigne"}
+                  </p>
                 </div>
               </div>
             </div>
@@ -329,22 +451,37 @@ const Profil = () => {
                   Modifier le mot de passe
                 </h3>
                 <div className="space-y-4">
-                  <input
+                  <Input
                     type="password"
+                    name="currentPassword"
                     placeholder="Mot de passe actuel"
-                    className="w-full px-4 py-3 bg-[#2121212f] backdrop-blur-sm rounded-lg border border-[#51898E] text-white placeholder-gray-400 focus:outline-none focus:border-white"
+                    label="Mot de passe actuel"
+                    value={passwordForm.currentPassword}
+                    onChange={handlePasswordChange}
+                    className="bg-[#2121212f] border-[#51898E] text-white"
                   />
-                  <input
+                  <Input
                     type="password"
+                    name="newPassword"
                     placeholder="Nouveau mot de passe"
-                    className="w-full px-4 py-3 bg-[#2121212f] backdrop-blur-sm rounded-lg border border-[#51898E] text-white placeholder-gray-400 focus:outline-none focus:border-white"
+                    label="Nouveau mot de passe"
+                    value={passwordForm.newPassword}
+                    onChange={handlePasswordChange}
+                    className="bg-[#2121212f] border-[#51898E] text-white"
                   />
-                  <input
+                  <Input
                     type="password"
+                    name="confirmPassword"
                     placeholder="Confirmer le mot de passe"
-                    className="w-full px-4 py-3 bg-[#2121212f] backdrop-blur-sm rounded-lg border border-[#51898E] text-white placeholder-gray-400 focus:outline-none focus:border-white"
+                    label="Confirmer le mot de passe"
+                    value={passwordForm.confirmPassword}
+                    onChange={handlePasswordChange}
+                    className="bg-[#2121212f] border-[#51898E] text-white"
                   />
-                  <button className="btn bg-[#51898E] hover:bg-[#457a7f] text-white border-none w-full md:w-auto shadow-lg">
+                  <button
+                    onClick={handlePasswordUpdate}
+                    className="btn bg-[#51898E] hover:bg-[#457a7f] text-white border-none w-full md:w-auto shadow-lg"
+                  >
                     Mettre a jour le mot de passe
                   </button>
                 </div>
@@ -352,7 +489,7 @@ const Profil = () => {
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

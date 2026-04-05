@@ -14,7 +14,12 @@ const Rechercher = () => {
   const [error, setError] = useState(null);
 
   const formatTrajets = (items = []) => {
-    return (items || []).map((trajet) => {
+    // Filtrer les trajets terminés
+    const filteredItems = (items || []).filter(
+      (trajet) => trajet.statut !== "termine",
+    );
+
+    return filteredItems.map((trajet) => {
       const id = trajet._id || trajet.id;
       const conducteur = trajet.conducteur || {};
       const price = trajet.prix_par_place ?? "N/A";
@@ -109,7 +114,7 @@ const Rechercher = () => {
               strokeWidth={1}
               className="w-20 h-20 md:h-50 md:w-50 text-white"
             />
-            <p className="text-red-500 mt-4 text-lg">Problème de connection</p>
+            <p className="text-red-500 mt-4 text-lg">{error}</p>
           </div>
         ) : trajets.length < 1 ? (
           <div className="w-full">

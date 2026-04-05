@@ -1,16 +1,141 @@
-# React + Vite
+# 🚗 SameWay - Covoiturage Universitaire
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Un système de covoiturage moderne conçu pour faciliter les trajets entre étudiants. **SameWay** connecte les utilisateurs qui voyagent vers les mêmes destinations, créant une communauté de partage de trajets éco-responsable et économique.
 
-Currently, two official plugins are available:
+## 🎯 Objectifs
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Simplicité** : Une plateforme intuitive pour trouver et partager des trajets
+- **Sécurité** : Système d'authentification robuste et vérification des utilisateurs
+- **Communauté** : Connecter les étudiants et favoriser l'entraide
+- **Durabilité** : Réduire les émissions de carbone en partageant les trajets
 
-## React Compiler
+## 🛠️ Stack Technologique
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+### Frontend
+- **React 19** - Interface utilisateur moderne et réactive
+- **Vite** - Bundler ultra-rapide pour le développement
+- **Tailwind CSS + DaisyUI** - Styling et composants UI
+- **React Router 7** - Navigation entre les pages
+- **Lucide React** - Icônes élégantes
+- **Axios** - Requêtes HTTP
+- **React Phone Number Input** - Validation des numéros de téléphone
+- **Motion** - Animations fluides
 
-## Expanding the ESLint configuration
+### Backend
+- **Node.js + Express** - Serveur API performant
+- **MongoDB + Mongoose** - Base de données NoSQL
+- **Socket.io** - Comunicación en temps réel
+- **JWT** - Authentification sécurisée
+- **Bcryptjs** - Hashage sécurisé des mots de passe
+- **Multer** - Gestion des uploads de fichiers
+- **CORS** - Gestion des requêtes cross-origin
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 📋 Prérequis
+
+- **Node.js** (v16 ou supérieur)
+- **npm** ou **yarn**
+- **MongoDB** (local ou cloud)
+
+## 🚀 Installation et Démarrage
+
+### 1. Cloner le repository
+```bash
+git clone https://github.com/nicostar-lab/sameway.git
+cd sameway
+```
+
+### 2. Installation Frontend
+```bash
+npm install
+npm run dev
+```
+L'application frontend sera disponible sur `http://localhost:5173`
+
+### 3. Installation Backend
+```bash
+cd backend
+npm install
+npm run dev
+```
+Le serveur backend sera disponible sur `http://localhost:3000` (ou le port configuré)
+
+## 📁 Structure du Projet
+
+```
+sameway/
+├── src/                    # Frontend React
+│   ├── components/        # Composants réutilisables
+│   ├── pages/             # Pages principales
+│   ├── App.jsx
+│   └── main.jsx
+├── backend/               # Backend Node.js/Express
+│   ├── src/
+│   │   ├── models/        # Modèles Mongoose
+│   │   ├── routes/        # Routes API
+│   │   ├── controllers/   # Logique métier
+│   │   └── server.js      # Point d'entrée
+│   └── package.json
+├── public/                # Assets publics
+└── package.json
+```
+
+## 🔧 Scripts Disponibles
+
+### Frontend
+- `npm run dev` - Démarrer le serveur de développement Vite
+- `npm run build` - Construire pour la production
+- `npm run lint` - Vérifier la qualité du code avec ESLint
+- `npm run preview` - Prévisualiser la build de production
+
+### Backend
+- `npm start` - Démarrer le serveur en production
+- `npm run dev` - Démarrer avec nodemon (rechargement automatique)
+- `npm test` - Exécuter les tests
+
+## 🔐 Configuration Environnement
+
+Créez un fichier `.env` dans le dossier `backend/` :
+
+```env
+PORT=3000
+MONGODB_URI=mongodb://localhost:27017/sameway
+JWT_SECRET=votre_clé_secrète_jwt
+CORS_ORIGIN=http://localhost:5173
+NODE_ENV=development
+```
+
+## 📚 Fonctionnalités Principales
+
+- ✅ Authentification et gestion des utilisateurs
+- ✅ Création et gestion des trajets
+- ✅ Recherche de trajets par destination
+- ✅ Système de réservation
+- ✅ Chat en temps réel avec Socket.io
+- ✅ Profils utilisateur
+- ✅ Système d'avis et de notation
+
+## 🤝 Contribution
+
+Les contributions sont bienvenues ! Pour contribuer :
+
+1. Fork le repository
+2. Créer une branche pour votre feature (`git checkout -b feature/AmazingFeature`)
+3. Commit vos changements (`git commit -m 'Add some AmazingFeature'`)
+4. Push vers la branche (`git push origin feature/AmazingFeature`)
+5. Ouvrir une Pull Request
+
+## 📝 Licence
+
+Ce projet est sous licence MIT. Voir le fichier `LICENSE` pour plus de détails.
+
+## 👥 Auteur
+
+- **nicostar-lab** - Créateur et mainteneur
+
+## 📞 Support et Contact
+
+Pour toute question ou suggestion, n'hésitez pas à ouvrir une [issue](https://github.com/nicostar-lab/sameway/issues).
+
+---
+
+**Dernière mise à jour** : 2026-04-05

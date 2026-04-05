@@ -233,7 +233,7 @@ const Register = () => {
           </div>
         </form>
         <div>
-          <span>Pas de compte ? </span>
+          <span>Vous avez déjà un compte ? </span>
           <Link
             to="/login"
             className=" text-sm font-bold text-[#51898E] hover:text-gray-800 transition duration-300"

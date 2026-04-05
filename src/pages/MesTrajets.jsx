@@ -1,9 +1,10 @@
+/* eslint-disable no-unused-vars */
 import { useEffect, useState } from "react";
-import PageBackground from "../components/PageBackground";
 import trajetService from "../../backend/src/Services/trajetservice";
 import reservationService from "../../backend/src/Services/Reservationservice";
 import authService from "../../backend/src/Services/authservice";
 import { Trash2 } from "lucide-react";
+import { motion } from "motion/react";
 
 const MesTrajets = () => {
   const [trips, setTrips] = useState([]);
@@ -153,9 +154,12 @@ const MesTrajets = () => {
                   (t.conducteur._id || t.conducteur) === currentUser.id));
 
             return (
-              <li
+              <motion.li
                 key={id}
                 className="p-4 bg-white rounded shadow flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
               >
                 <div>
                   <div className="font-semibold text-lg text-gray-900">
@@ -251,7 +255,7 @@ const MesTrajets = () => {
                       ))}
                   </div>
                 )}
-              </li>
+              </motion.li>
             );
           })}
         </ul>

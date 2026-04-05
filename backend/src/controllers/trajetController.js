@@ -84,9 +84,20 @@ exports.deleteTrajet = async (req, res) => {
     if (trajet.conducteur.toString() !== req.user.id)
       return res.status(403).json({ message: "Non autorisé" });
 
-    await trajet.remove();
+    // Supprimer d'abord les réservations liées pour garder la base cohérente.
+    const reservationDeletion = await Reservation.deleteMany({
+      trajet: trajet._id,
+    });
 
-    res.json({ message: "Trajet supprimé" });
+    // Supprimer définitivement le trajet en base.
+    await Trajet.deleteOne({ _id: trajet._id });
+
+    res.json({
+      success: true,
+      message: "Trajet supprimé",
+      trajetId: trajet._id,
+      reservationsSupprimees: reservationDeletion.deletedCount || 0,
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

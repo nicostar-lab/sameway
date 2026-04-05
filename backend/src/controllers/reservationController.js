@@ -1,5 +1,5 @@
-const Reservation = require('../models/Reservation');
-const Trajet = require('../models/Trajet');
+const Reservation = require("../models/Reservation");
+const Trajet = require("../models/Trajet");
 
 /**
  * @desc    Créer une nouvelle réservation
@@ -14,7 +14,7 @@ exports.createReservation = async (req, res) => {
     if (!trajet || !nb_places) {
       return res.status(400).json({
         success: false,
-        message: 'Le trajet et le nombre de places sont obligatoires'
+        message: "Le trajet et le nombre de places sont obligatoires",
       });
     }
 
@@ -24,7 +24,7 @@ exports.createReservation = async (req, res) => {
     if (!trajetDoc) {
       return res.status(404).json({
         success: false,
-        message: 'Trajet non trouvé'
+        message: "Trajet non trouvé",
       });
     }
 
@@ -32,17 +32,20 @@ exports.createReservation = async (req, res) => {
     if (trajetDoc.conducteur.toString() === req.user.id) {
       return res.status(400).json({
         success: false,
-        message: 'Vous ne pouvez pas réserver votre propre trajet'
+        message: "Vous ne pouvez pas réserver votre propre trajet",
       });
     }
 
     // Vérifier que l'utilisateur n'a pas déjà réservé ce trajet
-    const existingReservation = await Reservation.userHasReserved(req.user.id, trajet);
+    const existingReservation = await Reservation.userHasReserved(
+      req.user.id,
+      trajet,
+    );
 
     if (existingReservation) {
       return res.status(400).json({
         success: false,
-        message: 'Vous avez déjà une réservation pour ce trajet'
+        message: "Vous avez déjà une réservation pour ce trajet",
       });
     }
 
@@ -50,7 +53,7 @@ exports.createReservation = async (req, res) => {
     if (!trajetDoc.hasAvailableSeats(nb_places)) {
       return res.status(400).json({
         success: false,
-        message: 'Pas assez de places disponibles'
+        message: "Pas assez de places disponibles",
       });
     }
 
@@ -59,27 +62,26 @@ exports.createReservation = async (req, res) => {
       trajet,
       passager: req.user.id,
       nb_places,
-      notes
+      notes,
     });
 
     // Peupler les données
     await reservation.populate([
-      { path: 'trajet' },
-      { path: 'passager', select: 'nom prenom photo telephone' }
+      { path: "trajet" },
+      { path: "passager", select: "nom prenom photo telephone" },
     ]);
 
     res.status(201).json({
       success: true,
-      message: 'Réservation créée avec succès',
-      reservation
+      message: "Réservation créée avec succès",
+      reservation,
     });
-
   } catch (error) {
-    console.error('Erreur lors de la création de la réservation:', error);
+    console.error("Erreur lors de la création de la réservation:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur lors de la création de la réservation',
-      error: error.message
+      message: "Erreur lors de la création de la réservation",
+      error: error.message,
     });
   }
 };
@@ -93,20 +95,22 @@ exports.getMyReservations = async (req, res) => {
   try {
     const { statut } = req.query;
 
-    const reservations = await Reservation.getUserReservations(req.user.id, statut);
+    const reservations = await Reservation.getUserReservations(
+      req.user.id,
+      statut,
+    );
 
     res.status(200).json({
       success: true,
       count: reservations.length,
-      reservations
+      reservations,
     });
-
   } catch (error) {
-    console.error('Erreur lors de la récupération des réservations:', error);
+    console.error("Erreur lors de la récupération des réservations:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };
@@ -119,45 +123,45 @@ exports.getMyReservations = async (req, res) => {
 exports.getReservationById = async (req, res) => {
   try {
     const reservation = await Reservation.findById(req.params.id)
-      .populate('trajet')
+      .populate("trajet")
       .populate({
-        path: 'trajet',
+        path: "trajet",
         populate: {
-          path: 'conducteur',
-          select: 'nom prenom photo telephone note_moyenne'
-        }
+          path: "conducteur",
+          select: "nom prenom photo telephone note_moyenne",
+        },
       })
-      .populate('passager', 'nom prenom photo telephone');
+      .populate("passager", "nom prenom photo telephone");
 
     if (!reservation) {
       return res.status(404).json({
         success: false,
-        message: 'Réservation non trouvée'
+        message: "Réservation non trouvée",
       });
     }
 
     // Vérifier que l'utilisateur est le passager ou le conducteur
-    const isConducteur = reservation.trajet.conducteur._id.toString() === req.user.id;
+    const isConducteur =
+      reservation.trajet.conducteur._id.toString() === req.user.id;
     const isPassager = reservation.passager._id.toString() === req.user.id;
 
     if (!isConducteur && !isPassager) {
       return res.status(403).json({
         success: false,
-        message: 'Non autorisé'
+        message: "Non autorisé",
       });
     }
 
     res.status(200).json({
       success: true,
-      reservation
+      reservation,
     });
-
   } catch (error) {
-    console.error('Erreur lors de la récupération de la réservation:', error);
+    console.error("Erreur lors de la récupération de la réservation:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };
@@ -174,7 +178,7 @@ exports.cancelReservation = async (req, res) => {
     if (!reservation) {
       return res.status(404).json({
         success: false,
-        message: 'Réservation non trouvée'
+        message: "Réservation non trouvée",
       });
     }
 
@@ -182,17 +186,23 @@ exports.cancelReservation = async (req, res) => {
     if (reservation.passager.toString() !== req.user.id) {
       return res.status(403).json({
         success: false,
-        message: 'Non autorisé - Vous n\'êtes pas le propriétaire de cette réservation'
+        message:
+          "Non autorisé - Vous n'êtes pas le propriétaire de cette réservation",
       });
     }
 
-    // Vérifier si l'annulation est possible
-    const canCancel = await reservation.canBeCancelled();
-
-    if (!canCancel) {
+    // Empêcher seulement les annulations déjà finalisées
+    if (reservation.statut === "annulee") {
       return res.status(400).json({
         success: false,
-        message: 'Cette réservation ne peut plus être annulée (moins de 24h avant le départ)'
+        message: "Cette réservation est déjà annulée",
+      });
+    }
+
+    if (reservation.statut === "terminee") {
+      return res.status(400).json({
+        success: false,
+        message: "Une réservation terminée ne peut pas être annulée",
       });
     }
 
@@ -201,15 +211,14 @@ exports.cancelReservation = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Réservation annulée avec succès'
+      message: "Réservation annulée avec succès",
     });
-
   } catch (error) {
-    console.error('Erreur lors de l\'annulation de la réservation:', error);
+    console.error("Erreur lors de l'annulation de la réservation:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };
@@ -226,7 +235,7 @@ exports.getTrajetReservations = async (req, res) => {
     if (!trajet) {
       return res.status(404).json({
         success: false,
-        message: 'Trajet non trouvé'
+        message: "Trajet non trouvé",
       });
     }
 
@@ -234,24 +243,25 @@ exports.getTrajetReservations = async (req, res) => {
     if (trajet.conducteur.toString() !== req.user.id) {
       return res.status(403).json({
         success: false,
-        message: 'Non autorisé - Vous n\'êtes pas le conducteur de ce trajet'
+        message: "Non autorisé - Vous n'êtes pas le conducteur de ce trajet",
       });
     }
 
-    const reservations = await Reservation.getTrajetReservations(req.params.trajetId);
+    const reservations = await Reservation.getTrajetReservations(
+      req.params.trajetId,
+    );
 
     res.status(200).json({
       success: true,
       count: reservations.length,
-      reservations
+      reservations,
     });
-
   } catch (error) {
-    console.error('Erreur lors de la récupération des réservations:', error);
+    console.error("Erreur lors de la récupération des réservations:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };
@@ -263,12 +273,14 @@ exports.getTrajetReservations = async (req, res) => {
  */
 exports.confirmReservation = async (req, res) => {
   try {
-    const reservation = await Reservation.findById(req.params.id).populate('trajet');
+    const reservation = await Reservation.findById(req.params.id).populate(
+      "trajet",
+    );
 
     if (!reservation) {
       return res.status(404).json({
         success: false,
-        message: 'Réservation non trouvée'
+        message: "Réservation non trouvée",
       });
     }
 
@@ -276,32 +288,31 @@ exports.confirmReservation = async (req, res) => {
     if (reservation.trajet.conducteur.toString() !== req.user.id) {
       return res.status(403).json({
         success: false,
-        message: 'Non autorisé'
+        message: "Non autorisé",
       });
     }
 
-    if (reservation.statut !== 'en_attente') {
+    if (reservation.statut !== "en_attente") {
       return res.status(400).json({
         success: false,
-        message: 'Cette réservation n\'est pas en attente'
+        message: "Cette réservation n'est pas en attente",
       });
     }
 
-    reservation.statut = 'confirmee';
+    reservation.statut = "confirmee";
     await reservation.save();
 
     res.status(200).json({
       success: true,
-      message: 'Réservation confirmée avec succès',
-      reservation
+      message: "Réservation confirmée avec succès",
+      reservation,
     });
-
   } catch (error) {
-    console.error('Erreur lors de la confirmation:', error);
+    console.error("Erreur lors de la confirmation:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };
@@ -313,23 +324,26 @@ exports.confirmReservation = async (req, res) => {
  */
 exports.completeReservation = async (req, res) => {
   try {
-    const reservation = await Reservation.findById(req.params.id).populate('trajet');
+    const reservation = await Reservation.findById(req.params.id).populate(
+      "trajet",
+    );
 
     if (!reservation) {
       return res.status(404).json({
         success: false,
-        message: 'Réservation non trouvée'
+        message: "Réservation non trouvée",
       });
     }
 
     // Vérifier que l'utilisateur est le conducteur ou le passager
-    const isConducteur = reservation.trajet.conducteur.toString() === req.user.id;
+    const isConducteur =
+      reservation.trajet.conducteur.toString() === req.user.id;
     const isPassager = reservation.passager.toString() === req.user.id;
 
     if (!isConducteur && !isPassager) {
       return res.status(403).json({
         success: false,
-        message: 'Non autorisé'
+        message: "Non autorisé",
       });
     }
 
@@ -337,16 +351,15 @@ exports.completeReservation = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Réservation marquée comme terminée',
-      reservation
+      message: "Réservation marquée comme terminée",
+      reservation,
     });
-
   } catch (error) {
-    console.error('Erreur lors de la complétion:', error);
+    console.error("Erreur lors de la complétion:", error);
     res.status(500).json({
       success: false,
-      message: 'Erreur serveur',
-      error: error.message
+      message: "Erreur serveur",
+      error: error.message,
     });
   }
 };
